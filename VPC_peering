@@ -1,0 +1,87 @@
+Steps to Create VPC Peering (AWS Console)
+
+Assume:
+
+VPC	Purpose
+VPC-A	Common Server VPC
+VPC-B	Sandbox/Staging VPC
+
+Step 1 — Open VPC Console
+Go to:
+AWS VPC Console
+
+Step 2 — Create Peering Connection
+Navigate:
+VPC Dashboard
+→ Peering Connections
+→ Create Peering Connection
+
+Fill:
+Field	Value
+Name	common-to-sandbox-peering
+VPC (Requester)	Common Server VPC
+Select another VPC to peer with	My account
+Region	Same region
+VPC (Accepter)	Sandbox/Staging VPC
+
+Click:
+Create Peering Connection
+
+Step 3 — Accept Peering Request
+After creation:
+select peering connection
+click:
+Actions → Accept Request
+Status should become:
+Active
+
+Step 4 — Add Route in Common VPC
+Go:
+VPC
+→ Route Tables
+Find route table attached to common-server subnet.
+
+Edit routes:
+Edit Routes
+→ Add Route
+
+Add:
+Destination	Target
+Sandbox VPC CIDR	Peering Connection
+
+Example:
+10.20.0.0/16 → pcx-xxxxxxxx
+Save.
+
+Step 5 — Add Route in Sandbox VPC
+Now edit sandbox VPC route table.
+Add:
+Destination	Target
+Common VPC CIDR	Peering Connection
+
+Example:
+10.10.0.0/16 → pcx-xxxxxxxx
+Save.
+
+Step 6 — Update Security Group
+Go:
+EC2
+→ Security Groups
+Select sandbox EC2 security group.
+
+Add inbound rule:
+Type	Port	Source
+SSH	22	Common VPC CIDR
+
+Example:
+10.10.0.0/16
+OR only common server private IP.
+
+Step 7 — Verify Connectivity
+From common-server:
+ping <sandbox-private-ip>
+
+Then:
+ssh ubuntu@<sandbox-private-ip>
+Example:
+ssh ubuntu@10.20.1.45
